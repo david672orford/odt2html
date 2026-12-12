@@ -83,7 +83,7 @@ def main() -> int:
 		manifest["title"] = opts.title
 
 	print("%s (%s)" % (opts.manifest, opts.title))
-	for filename in opts.filename:
+	for filename in opts.filenames:
 
 		if "*" in filename:		# unresolved wildcard
 			continue
@@ -148,7 +148,7 @@ def main() -> int:
 		manifest["video"] = sorted(video, key=lambda item: item["filesize"])
 
 	# Write the completed manifest to a file
-	with open(options.manifest,"w") as fh:
-		json.dump(manifest, f, sort_keys=True, indent=2, separators=(",", ": "), ensure_ascii=False)
+	with open(opts.manifest, "w") as fh:
+		json.dump(manifest, fh, sort_keys=True, indent=2, separators=(",", ": "), ensure_ascii=False)
 
 	return 0

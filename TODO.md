@@ -18,8 +18,11 @@
   * More of the default paragraph style
 * Drop page numbers from table of contents since they will be wrong even if
   the HTML file is printed from a browser
-* Add something like subject\_index\_extractor.py to this project.
-* Consider switching manifest format to https://schema.org/MediaObject
+* Implement index extration. See subject\_index\_extractor.py for example code.
+* Consider replacing the ad-hoc media manifest format with https://schema.org/MediaObject
+* Handle media inserted with Insert -> Media -> Audio or Video. If the "Link"
+  box is left unchecked, the media file is included in the ODT file in the /Media/
+  subdirectory.
 
 ## Documentation Improvements
 
