@@ -72,18 +72,12 @@ def main() -> int:
 
 	console = Console()
 
-	count_total = 0
-	count_built = 0
-	count_rebuilt = 0
+	files: list[tuple[str, str]] = []
+	sources_by_output: dict[str, str] = {}
 	for filename in opts.filenames:
-		if opts.verbose:
-			console.banner(filename, color="blue")
-
 		if not os.path.exists(filename):
 			sys.stderr.write(f"File does not exist: {filename}\n")
 			return 1
-
-		filename_mtime = os.path.getmtime(filename)
 
 		basename, ext = os.path.splitext(filename)
 		if ext != ".odt":
@@ -93,6 +87,23 @@ def main() -> int:
 			output_filename = "%s.%s" % (basename, opts.output_format)
 		else:
 			output_filename = os.path.join(opts.outdir, "%s.%s" % (os.path.basename(basename), opts.output_format))
+
+		directory, name = os.path.split(output_filename)
+		output_key = os.path.normcase(os.path.join(os.path.realpath(directory or "."), name))
+		previous_source = sources_by_output.setdefault(output_key, filename)
+		if (previous_source != filename and
+				os.path.normcase(os.path.realpath(previous_source)) != os.path.normcase(os.path.realpath(filename))):
+			sys.stderr.write(f"Output path {output_filename} is shared by {previous_source} and {filename}\n")
+			return 1
+		files.append((filename, output_filename))
+
+	count_total = 0
+	count_built = 0
+	count_rebuilt = 0
+	for filename, output_filename in files:
+		if opts.verbose:
+			console.banner(filename, color="blue")
+		filename_mtime = os.path.getmtime(filename)
 
 		count_total += 1
 		build = False
